@@ -215,3 +215,18 @@ docker run -p 8082:8082 --env-file .env authentication-server:latest
 - **Entity Immutability**: Kotlin `data class` with copy constructors are preferred for domain models.
 - **Exceptions & HTTP Responses**: Business layer throws domain exceptions (`UnAuthorizedException`, `IllegalArgumentException`, `IllegalAccessException`), which controllers catch and translate into appropriate `ResponseStatusException` (e.g. `400 BAD_REQUEST`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`).
 - **Mapper Pattern**: Always use dedicated mappers (`UserDbMapperImpl`, `ChangePasswordOtpDbMapperImpl`, etc.) to translate between JPA database models and domain entities.
+
+---
+
+## 10. Custom Subagents & Model Routing
+
+When delegating tasks to custom subagents via `invoke_subagent`, **ALWAYS pass the explicit `Model` parameter** below (unless the user explicitly requests a different model in the current prompt):
+
+| Subagent (`TypeName`) | Required `invoke_subagent` `Model` | CLI `--model` Flag | Role & Output Convention |
+|---|---|---|---|
+| `planner` | `Gemini Neon (High)` | `gemini-4-neon-high` | Creates `.jstack/{judul-issue}/open-questions.md` (if ambiguous), `plan.md`, and `task.md` (stops at writing unit tests) |
+| `code-writer` | `Gemini Helium (Low)` | `gemini-helium-low` | Executes `.jstack/{judul-issue}/plan.md`, checks off progress in `task.md` (pause/resume), and verifies `./gradlew test` |
+| `code-reviewer` | `Gemini Neon (High)` | `gemini-4-neon-high` | Static code & Clean Architecture review (no build/test, no security audit) |
+| `security-reviewer` | `Gemini Neon (High)` | `gemini-4-neon-high` | Static security & OWASP/CWE audit (no build/test) |
+
+> **Note**: Agent YAML frontmatter files under `.agents/agents/*.md` must keep valid Antigravity tier values (`inherit`, `pro`, `flash`, `flash_lite`) so `agy agents` discovers them properly; specific model pinning is enforced via `invoke_subagent`'s `Model` parameter using this table.

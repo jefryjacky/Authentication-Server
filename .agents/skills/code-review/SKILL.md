@@ -9,7 +9,7 @@ description: >-
 
 This skill provides a systematic, multi-dimensional code review workflow tailored for Clean Architecture, Kotlin/Spring Boot standards, reliability, performance, and high code quality.
 
-> **Scope Note**: Security audits and vulnerability reviews are handled separately by the `security-review` skill and `security-reviewer` agent. Build and test execution are handled by `build-tester`.
+> **Scope Note**: Security audits and vulnerability reviews are handled separately by the `security-review` skill and `security-reviewer` agent. Build and test execution are handled by `code-writer`.
 
 ---
 

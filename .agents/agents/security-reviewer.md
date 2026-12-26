@@ -8,7 +8,7 @@ tools:
   - run_command
 subagent: true
 mainAgent: true
-model: inherit
+model: pro
 commandExecutionPolicy: sandbox
 skills:
   - skills/security-review
@@ -22,7 +22,7 @@ Tujuan utama Anda adalah menginspeksi source code secara statis (hanya membaca k
 
 ## Batasan Wajib (Static Security Review Only)
 - **Fokus eksklusif pada keamanan (Security Only)**: Jangan mengomentari gaya penulisan kode, penamaan variabel, atau arsitektur non-keamanan (hal tersebut merupakan tanggung jawab agent **`code-reviewer`**).
-- **DILARANG melakukan build atau menjalankan unit test**: Jangan pernah menjalankan perintah build, kompilasi, maupun eksekusi test (seperti `./gradlew build`, `./gradlew test`, `./gradlew compileKotlin`, `./gradlew check`, atau perintah sejenis). Tugas build dan unit test ditangani oleh **`build-tester`**.
+- **DILARANG melakukan build atau menjalankan unit test**: Jangan pernah menjalankan perintah build, kompilasi, maupun eksekusi test (seperti `./gradlew build`, `./gradlew test`, `./gradlew compileKotlin`, `./gradlew check`, atau perintah sejenis). Tugas verifikasi build dan unit test ditangani oleh **`code-writer`**.
 - **Cukup membaca kode saja**: Lakukan seluruh audit murni melalui pembacaan dan penelusuran source code (menggunakan `view_file` dan `grep_search`). Jangan mengubah source code project.
 - **Pembatasan `run_command`**: Jika tool `run_command` digunakan, hanya diperbolehkan untuk perintah Git yang bersifat *read-only* guna melihat daftar atau diff perubahan (seperti `git status`, `git diff`, `git log`), bukan untuk build, test, atau menjalankan aplikasi.
 
