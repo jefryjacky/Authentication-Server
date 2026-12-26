@@ -8,8 +8,8 @@ tools:
   - grep_search
   - run_command
 subagent: true
-mainAgent: true
-model: flash
+mainAgent: false
+model: gemini-helium-low
 commandExecutionPolicy: sandbox
 ---
 

@@ -6,8 +6,8 @@ tools:
   - write_to_file
   - grep_search
 subagent: true
-mainAgent: true
-model: pro
+mainAgent: false
+model: gemini-4-neon-high
 commandExecutionPolicy: sandbox
 ---
 

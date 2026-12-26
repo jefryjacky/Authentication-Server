@@ -7,8 +7,8 @@ tools:
   - grep_search
   - run_command
 subagent: true
-mainAgent: true
-model: pro
+mainAgent: false
+model: gemini-4-neon-high
 commandExecutionPolicy: sandbox
 skills:
   - skills/security-review
