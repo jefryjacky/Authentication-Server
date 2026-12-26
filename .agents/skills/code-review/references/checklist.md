@@ -1,6 +1,8 @@
 # Comprehensive Code Review Checklist
 
-Use this checklist during code reviews to systematically inspect changed files.
+Use this checklist during static code reviews to systematically inspect changed files.
+
+> **Note**: Security & authentication checks are intentionally excluded here and handled by the `security-review` skill (`security-reviewer` agent).
 
 ---
 
@@ -13,30 +15,14 @@ Use this checklist during code reviews to systematically inspect changed files.
   - Do use cases depend only on domain repository interfaces (Ports), not persistence implementations?
   - Are persistence adapters located strictly within `repository/`?
 - [ ] **Data Mapping**:
-  - Are JPA DB entities (`UserDB`, `EmailOtpDb`, etc.) mapped to domain models (`User`, `Role`) using dedicated mapper classes (e.g. `UserDbMapperImpl`)?
+  - Are JPA DB entities (`UserDB`, etc.) mapped to domain models (`User`, `Role`) using dedicated mapper classes (e.g. `UserDbMapperImpl`)?
   - Is database state never leaked directly into HTTP controllers?
 - [ ] **Controller Boundaries**:
   - Do controllers restrict their responsibility to extracting HTTP request data, validating raw input syntax, calling use cases, and mapping domain outcomes to HTTP status codes (`ResponseStatusException`)?
 
 ---
 
-## 2. 🛡️ Security & Authentication
-
-- [ ] **API Protection**:
-  - Is the `API-KEY` header validated via `ApiKeyFilter` on all `/api/**` endpoints?
-  - Are protected endpoints requiring Bearer JWT tokens extracting and validating the Authorization header?
-- [ ] **Role-Based Access & Authorization**:
-  - Are admin-only endpoints verifying that `user.role == Role.ADMIN`?
-  - Are blocked users (`user.isBlocked == true`) rejected immediately before performing any operation?
-- [ ] **Cryptographic Handling**:
-  - Are passwords hashed using `BCryptPasswordEncoder` (never stored or logged in plain text)?
-  - Are OTPs generated using secure random generators (`SecureRandomUtils`)?
-  - Are token lifespans strictly verified (e.g., Access Token: 15 min, Reset Token: 10 min, OTP: 3 min)?
-  - Are AES-GCM tokens using correct key sizes (128-bit key, 96-bit nonce)?
-
----
-
-## 3. ☕ Kotlin & Spring Boot Idioms
+## 2. ☕ Kotlin & Spring Boot Idioms
 
 - [ ] **Null Safety**:
   - Are Kotlin nullable types (`?`) handled safely using safe calls (`?.`), Elvis operator (`?:`), or `let`/`takeIf`?
@@ -53,21 +39,22 @@ Use this checklist during code reviews to systematically inspect changed files.
 
 ---
 
-## 4. ⚡ Database & Performance
+## 3. ⚡ Database & Performance
 
 - [ ] **Query Efficiency**:
   - Are database queries indexed on filtered/sorted columns (e.g. `email`)?
   - Are paginated endpoints utilizing `Pageable` / `page` & `limit` with sensible upper bounds?
+  - Are N+1 query patterns or unnecessary database round-trips avoided?
 - [ ] **Data Integrity**:
   - Are unique constraints enforced at the database level (`@Column(unique = true)`) as well as in business logic?
   - Are cascade operations and foreign keys handled properly to prevent orphaned records?
 
 ---
 
-## 5. 🧪 Testing & Validation
+## 4. 🧪 Testing & Validation (Static Inspection)
 
 - [ ] **Test Coverage**:
-  - Are there unit tests for newly added or modified use cases?
-  - Are edge cases (null inputs, expired tokens, duplicate email, invalid credentials) covered?
-- [ ] **Integration Verification**:
-  - Do existing integration tests (`./gradlew test`) pass without regression?
+  - Are there unit tests for newly added or modified use cases, repositories, and controllers?
+  - Are edge cases (null/blank inputs, expired states, duplicate email, invalid state transitions) covered in the test code?
+- [ ] **Test Quality**:
+  - Are Mockito matchers null-safe for Kotlin 1.3.72 and are assertions meaningful (verifying both return values and key interactions)?
