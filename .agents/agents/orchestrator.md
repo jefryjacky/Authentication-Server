@@ -3,7 +3,7 @@ name: orchestrator
 description: Main Orchestrator Agent for the Authentication-Server project. Receives tasks, bug reports, or requirements as plain text or ticket links, and coordinates the end-to-end engineering workflow across `planner`, `code-writer`, `code-reviewer`, and `security-reviewer` with explicit open-question clarification, plan approval gates, implementation tracking, and parallel static code & security reviews.
 subagent: false
 mainAgent: true
-model: pro
+model: inherit
 commandExecutionPolicy: sandbox
 ---
 

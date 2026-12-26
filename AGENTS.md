@@ -221,7 +221,7 @@ docker run -p 8082:8082 --env-file .env authentication-server:latest
 ## 10. Custom Agents & Model Routing
 
 ### Main Orchestrator Agent
-- **`orchestrator`** (`.agents/agents/orchestrator.md`, `mainAgent: true`, `subagent: false`): Main agent entry point (`agy --agent orchestrator --model gemini-4-neon-high`) that accepts tasks, bug reports, or requirements (plain text or ticket links) and coordinates the full workflow:
+- **`orchestrator`** (`.agents/agents/orchestrator.md`, `mainAgent: true`, `subagent: false`, `model: inherit`): Main agent entry point (`agy --agent orchestrator --model gemini-pro-orchestrator-neon` — **Orchestrator (Neon)**) that accepts tasks, bug reports, or requirements (plain text or ticket links) and coordinates the full workflow:
   1. Delegates planning to `planner` (`.jstack/{judul-issue}/open-questions.md` → user answers → re-delegates to `planner` for `plan.md` & `task.md`).
   2. Waits for explicit user approval of `plan.md`.
   3. Delegates implementation and `./gradlew test` verification to `code-writer`.
