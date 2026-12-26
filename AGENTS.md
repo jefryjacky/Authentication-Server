@@ -218,8 +218,16 @@ docker run -p 8082:8082 --env-file .env authentication-server:latest
 
 ---
 
-## 10. Custom Subagents & Model Routing
+## 10. Custom Agents & Model Routing
 
+### Main Orchestrator Agent
+- **`orchestrator`** (`.agents/agents/orchestrator.md`, `mainAgent: true`, `subagent: false`): Main agent entry point (`agy --agent orchestrator --model gemini-4-neon-high`) that accepts tasks, bug reports, or requirements (plain text or ticket links) and coordinates the full workflow:
+  1. Delegates planning to `planner` (`.jstack/{judul-issue}/open-questions.md` → user answers → re-delegates to `planner` for `plan.md` & `task.md`).
+  2. Waits for explicit user approval of `plan.md`.
+  3. Delegates implementation and `./gradlew test` verification to `code-writer`.
+  4. Immediately delegates in parallel to `code-reviewer` (`.jstack/{judul-issue}/code-review-report.md`) and `security-reviewer` (`.jstack/{judul-issue}/security-review-report.md`), then presents a consolidated report.
+
+### Custom Subagents (`invoke_subagent` Model Routing)
 When delegating tasks to custom subagents via `invoke_subagent`, **ALWAYS pass the explicit `Model` parameter** below (unless the user explicitly requests a different model in the current prompt):
 
 | Subagent (`TypeName`) | Required `invoke_subagent` `Model` | CLI `--model` Flag | Role & Output Convention |
