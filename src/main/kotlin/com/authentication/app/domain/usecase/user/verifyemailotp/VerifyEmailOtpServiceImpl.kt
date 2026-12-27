@@ -36,8 +36,7 @@ class VerifyEmailOtpServiceImpl:VerifyEmailOtpService {
                     val updatedUser = user.copy(emailverified = true)
                     userRepository.save(updatedUser)
                     emailOtpRepository.delete(email)
-                    val refreshToken = oAuthService.generateRefreshToken(updatedUser.userId)
-                    return oAuthService.requestAccessToken(refreshToken)
+                    return oAuthService.issueTokens(updatedUser.userId)
                 }
             }
         }

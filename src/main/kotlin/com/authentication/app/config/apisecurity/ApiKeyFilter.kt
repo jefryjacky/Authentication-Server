@@ -14,7 +14,7 @@ class ApiKeyFilter(
         return "N/A"
     }
 
-    override fun getPreAuthenticatedPrincipal(request: HttpServletRequest): Any {
+    override fun getPreAuthenticatedPrincipal(request: HttpServletRequest): Any? {
         return request.getHeader(principalRequestHeader)
     }
 }

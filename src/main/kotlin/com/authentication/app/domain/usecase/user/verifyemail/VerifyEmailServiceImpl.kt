@@ -1,6 +1,6 @@
 package com.authentication.app.domain.usecase.user.verifyemail
 
-import com.authentication.app.domain.entity.User
+import com.authentication.app.domain.TokenType
 import com.authentication.app.domain.repository.UserRepository
 import com.authentication.app.domain.usecase.oauth.OAuthService
 import com.authentication.app.domain.usecase.oauth.ouputdata.TokenData
@@ -8,8 +8,6 @@ import com.authentication.app.domain.utils.Encryptor
 import com.authentication.app.domain.utils.JsonMapper
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
-import java.lang.IllegalArgumentException
-import java.lang.RuntimeException
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 
@@ -28,20 +26,20 @@ class VerifyEmailServiceImpl:VerifyEmailService {
     @Autowired
     private lateinit var oAuthService: OAuthService
 
-    override fun verify(token: String):TokenData {
+    override fun verify(token: String): TokenData {
         val json = encryptor.decrypt(URLDecoder.decode(token, StandardCharsets.UTF_8.toString()))
         val payload = jsonMapper.parseJsonToEmailVerificationPayload(json)
+        if (payload.tokenType != TokenType.EMAIL_VERIFICATION.toString()) {
+            throw IllegalArgumentException("token invalid")
+        }
         val userId = payload.userId
         val expired = payload.expired
         val currentTime = System.currentTimeMillis()
-        if(expired >= currentTime) {
+        if (expired >= currentTime) {
             val user = userRepository.getUserById(userId)
-            if(user?.isBlocked == false) {
+            if (user != null && !user.isBlocked && !user.emailverified) {
                 userRepository.updateEmailVerified(userId)
-                user?.let {
-                    val refreshToken = oAuthService.generateRefreshToken(it.userId)
-                    return oAuthService.requestAccessToken(refreshToken)
-                }
+                return oAuthService.issueTokens(user.userId)
             }
         }
         throw IllegalArgumentException("token invalid")

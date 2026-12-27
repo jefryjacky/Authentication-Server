@@ -38,16 +38,6 @@ class JsonMapperImpl: JsonMapper {
         return gson.toJson(payload)
     }
 
-    override fun toJson(refreshTokenPayload: RefreshTokenPayload): String {
-        val payload = AccessTokenPayloadGson(
-            refreshTokenPayload.userId,
-            refreshTokenPayload.issueDate,
-            refreshTokenPayload.type.name,
-            refreshTokenPayload.expireDate
-        )
-        return gson.toJson(payload)
-    }
-
     override fun parseJsonToResetEmailPayload(json: String): ResetEmailPayload {
         val payload = gson.fromJson(json, ResetEmailPayloadGson::class.java)
         return ResetEmailPayload(
@@ -72,16 +62,6 @@ class JsonMapperImpl: JsonMapper {
                 payload.issueData,
                 TokenType.valueOf(payload.type),
                 payload.expireDate
-        )
-    }
-
-    override fun parseJsonToRefreshTokenPayload(json: String): RefreshTokenPayload {
-        val payload = gson.fromJson(json, RefreshTokenPayloadGson::class.java)
-        return RefreshTokenPayload(
-            payload.userId,
-            payload.issueDate,
-            TokenType.valueOf(payload.type),
-            payload.expireDate
         )
     }
 }

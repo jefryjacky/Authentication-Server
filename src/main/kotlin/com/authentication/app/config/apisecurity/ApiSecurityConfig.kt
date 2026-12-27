@@ -11,6 +11,9 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.access.ExceptionTranslationFilter
 import org.springframework.security.web.authentication.Http403ForbiddenEntryPoint
 import org.springframework.web.cors.CorsConfiguration
+import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
+import javax.annotation.PostConstruct
 
 /**
  * Created by Jefry Jacky on 25/12/20.
@@ -24,11 +27,21 @@ class ApiSecurityConfig: WebSecurityConfigurerAdapter() {
     @Value("\${allow.origin}")
     private var allowOrigin:String = ""
 
+    @PostConstruct
+    fun validateApiKey() {
+        require(apiKey.isNotBlank()) { "api.key must not be blank" }
+    }
+
     override fun configure(http: HttpSecurity) {
         val filter = ApiKeyFilter("API-KEY")
         filter.setAuthenticationManager(AuthenticationManager {
-            val requestApiKey = it.principal
-            if(requestApiKey != apiKey){
+            val requestApiKey = it.principal as? String
+            if (requestApiKey.isNullOrBlank() ||
+                !MessageDigest.isEqual(
+                    requestApiKey.toByteArray(StandardCharsets.UTF_8),
+                    apiKey.toByteArray(StandardCharsets.UTF_8)
+                )
+            ) {
                 throw BadCredentialsException("The API Key was not found or not the expected value")
             }
             it.isAuthenticated = true

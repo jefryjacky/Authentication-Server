@@ -72,9 +72,10 @@ src/main/kotlin/com/authentication/app/
   - Lifespan: **15 minutes** (`900,000 ms`).
   - Payload contains: `userId`, `issueDate`, `expireDate`, `type = "ACCESS"`.
 - **Refresh Token**:
-  - JWT encoded with `HS256`.
-  - Lifespan: **~84 days / 12 weeks** (`7,257,600,000 ms`).
-  - Payload contains: `userId`, `issueDate`, `expireDate`, `type = "REFRESH"`.
+  - Cryptographically secure opaque random string (**32 bytes / 256 bits** from `SecureRandom`, encoded as 43-character URL-safe Base64 without padding).
+  - Stored in **Redis** strictly as a **64-character lowercase SHA-256 hex hash** (`TokenHasherImpl`), never plaintext.
+  - Lifespan: configurable via `REFRESH_TOKEN_TTL_SECONDS` (default **~84 days / 12 weeks**, `7,257,600` seconds; validated `1..31,536,000`).
+  - Atomic single-use rotation via Redis Lua `GET` + `DEL` script; all user sessions revoked on password change/reset and admin user block.
 - **Email Verification & Password Reset Tokens**:
   - Encrypted via **AES-GCM (128-bit)** using `AES_SECRET_KEY` and `AES_NOUNCE_KEY`.
   - Payload contains `userId` and timestamp expiration (e.g., 10 minutes for password reset).
@@ -95,6 +96,7 @@ All endpoints operate under the base path `/api` and require `API-KEY: <key>` he
 |---|---|---|---|---|
 | `POST` | `/api/oauth/token` | `x-www-form-urlencoded` | `email`, `password` **OR** `grant_type=refresh_token`, `refresh_token` | Issue access & refresh tokens |
 | `POST` | `/api/oauth/google/token` | `x-www-form-urlencoded` | `token` (Google ID Token) | Verify Google ID token, auto-register/login user |
+| `POST` | `/api/oauth/logout` | `application/json` | `{ "refresh_token": "<token>" }` | Idempotent logout (revoke hashed refresh token in Redis) |
 
 ### 5.2. User Management & Verification (`/api/user`)
 | Method | Endpoint | Auth | Parameters / Body | Description |
@@ -150,6 +152,17 @@ One-Time Passwords (OTPs) are stored in Redis (`StringRedisTemplate`):
 - **TTL**: 3 minutes (`CHANGE_PASSWORD_OTP_EXPIRED_DURATION_MINUTES`)
 - **Lifecycle**: Deleted immediately upon successful password update to prevent replay attacks.
 
+#### Refresh Token Storage & Session Tracking
+- **Primary Key Pattern**: `refresh_token:<sha256_hash>` (Redis `String`)
+  - **Value**: JSON `{"userId":<Long>,"createdAt":<Long>}`
+  - **TTL**: `REFRESH_TOKEN_TTL_SECONDS` (default `7257600` seconds)
+  - **Lifecycle**: Atomically consumed (`GET` + `DEL` Lua script) on refresh rotation or logout.
+- **Secondary Index**: `user_refresh_tokens:<userId>` (Redis `ZSET`, score = `expiresAtEpochMillis`)
+  - Tracks active sessions per user for multi-device mass revocation; expired members are pruned on `save`.
+  - Evicts oldest sessions beyond `REFRESH_TOKEN_MAX_SESSIONS_PER_USER` (default `20`).
+- **Revocation Marker**: `user_tokens_revoked_before:<userId>` (Redis `String`, epoch millis)
+  - Set during `deleteAllByUserId` to reject tokens created before mass revocation (TOCTOU mitigation).
+
 ---
 
 ## 7. Environment Variables & Configuration
@@ -178,6 +191,9 @@ The application is configured via [application.properties](file:///C:/Users/jefr
 | `REDIS_HOST` | Redis server host | `localhost` |
 | `REDIS_PORT` | Redis server port | `6379` |
 | `REDIS_PASSWORD` | Redis server password | `redis_secret_password` |
+| `REDIS_SSL` | Enable TLS for Redis connection (`true`/`false`) | `false` |
+| `REFRESH_TOKEN_TTL_SECONDS` | Refresh token TTL in seconds (`1..31536000`) | `7257600` |
+| `REFRESH_TOKEN_MAX_SESSIONS_PER_USER` | Max active refresh token sessions per user (`>= 1`) | `20` |
 
 ---
 

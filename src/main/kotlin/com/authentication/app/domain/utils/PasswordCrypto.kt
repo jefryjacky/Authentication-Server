@@ -6,5 +6,6 @@ package com.authentication.app.domain.utils
 interface PasswordCrypto {
     fun hashPassword(password: String): String
     fun matchPassword(password: String, hashPassword: String): Boolean
+    fun matchDummyPassword(password: String)
     fun generateNewPassword(len:Int):String
 }

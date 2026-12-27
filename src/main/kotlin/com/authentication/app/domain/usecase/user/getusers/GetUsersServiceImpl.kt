@@ -19,15 +19,19 @@ class GetUsersServiceImpl:GetUsersService {
     private lateinit var jsonMapper: JsonMapper
 
     override fun execute(token: String?, email:String, page:Int, limit:Int): Pair<List<User>, Int> {
-        if(token.isNullOrBlank()){
+        if (token.isNullOrBlank()) {
             throw IllegalAccessException()
         } else {
-            val payloadJsonString = jwtEncoder.decodeToString(token)
-            val payload = jsonMapper.parseJsonToAccessTokenPayload(payloadJsonString)
-            if(payload.type == TokenType.ACCESS) {
+            val payload = try {
+                val payloadJsonString = jwtEncoder.decodeToString(token)
+                jsonMapper.parseJsonToAccessTokenPayload(payloadJsonString)
+            } catch (e: Exception) {
+                throw IllegalAccessException()
+            }
+            if (payload.type == TokenType.ACCESS && payload.expireDate > System.currentTimeMillis()) {
                 val userId = payload.userId
                 val user = userRepository.getUserById(userId)
-                if(user?.role == Role.ADMIN) {
+                if (user != null && user.role == Role.ADMIN && !user.isBlocked) {
                     return userRepository.getUsers(email, page, limit)
                 }
             }
