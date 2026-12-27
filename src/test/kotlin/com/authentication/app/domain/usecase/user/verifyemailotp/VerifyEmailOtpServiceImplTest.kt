@@ -62,8 +62,7 @@ class VerifyEmailOtpServiceImplTest {
 
         `when`(emailOtpRepository.get(email)).thenReturn(emailOtp)
         `when`(userRepository.getUser(email)).thenReturn(user)
-        `when`(oAuthService.generateRefreshToken(42L)).thenReturn("refresh_token")
-        `when`(oAuthService.requestAccessToken("refresh_token")).thenReturn(expectedTokenData)
+        `when`(oAuthService.issueTokens(42L)).thenReturn(expectedTokenData)
 
         val result = service.execute(email, otp)
 
@@ -75,6 +74,7 @@ class VerifyEmailOtpServiceImplTest {
         assertEquals(42L, userCaptor.value.userId)
 
         verify(emailOtpRepository).delete(email)
+        verify(oAuthService).issueTokens(42L)
     }
 
     @Test
@@ -92,7 +92,7 @@ class VerifyEmailOtpServiceImplTest {
 
         verify(userRepository, never()).save(anyObject(dummyUser))
         verify(emailOtpRepository, never()).delete(anyStringVal())
-        verify(oAuthService, never()).generateRefreshToken(anyLong())
+        verify(oAuthService, never()).issueTokens(anyLong())
     }
 
     @Test
@@ -109,7 +109,7 @@ class VerifyEmailOtpServiceImplTest {
 
         verify(userRepository, never()).save(anyObject(dummyUser))
         verify(emailOtpRepository, never()).delete(anyStringVal())
-        verify(oAuthService, never()).generateRefreshToken(anyLong())
+        verify(oAuthService, never()).issueTokens(anyLong())
     }
 
     @Test
@@ -140,7 +140,7 @@ class VerifyEmailOtpServiceImplTest {
 
         verify(userRepository, never()).save(anyObject(dummyUser))
         verify(emailOtpRepository, never()).delete(anyStringVal())
-        verify(oAuthService, never()).generateRefreshToken(anyLong())
+        verify(oAuthService, never()).issueTokens(anyLong())
     }
 
     @Test
@@ -160,7 +160,7 @@ class VerifyEmailOtpServiceImplTest {
 
         verify(userRepository, never()).save(anyObject(dummyUser))
         verify(emailOtpRepository, never()).delete(anyStringVal())
-        verify(oAuthService, never()).generateRefreshToken(anyLong())
+        verify(oAuthService, never()).issueTokens(anyLong())
     }
 
     @Test
@@ -180,7 +180,7 @@ class VerifyEmailOtpServiceImplTest {
 
         verify(userRepository, never()).save(anyObject(dummyUser))
         verify(emailOtpRepository, never()).delete(anyStringVal())
-        verify(oAuthService, never()).generateRefreshToken(anyLong())
+        verify(oAuthService, never()).issueTokens(anyLong())
     }
 
     @Test
@@ -199,6 +199,6 @@ class VerifyEmailOtpServiceImplTest {
 
         verify(userRepository, never()).save(anyObject(dummyUser))
         verify(emailOtpRepository, never()).delete(anyStringVal())
-        verify(oAuthService, never()).generateRefreshToken(anyLong())
+        verify(oAuthService, never()).issueTokens(anyLong())
     }
 }

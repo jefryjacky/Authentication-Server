@@ -12,16 +12,23 @@ import org.springframework.stereotype.Service
 class GoogleUtilImpl:GoogleUtil {
 
     @Value("\${google.auth.auth.id}")
-    var clientIds:String = ""
+    var clientIds: String = ""
 
-    override fun verifyToken(token: String):User? {
+    private val verifier: GoogleIdTokenVerifier by lazy {
         val clientIdList = clientIds.split(',')
-        val verifier = GoogleIdTokenVerifier.Builder(NetHttpTransport(), GsonFactory())
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        GoogleIdTokenVerifier.Builder(NetHttpTransport(), GsonFactory())
             .setAudience(clientIdList)
             .build()
+    }
 
+    override fun verifyToken(token: String): User? {
         val idToken = verifier.verify(token) ?: return null
         val payload = idToken.payload
+        if (payload.email.isNullOrBlank() || payload.emailVerified != true) {
+            return null
+        }
         return User(
             email = payload.email,
             displayName = payload["name"]?.toString()?:"",

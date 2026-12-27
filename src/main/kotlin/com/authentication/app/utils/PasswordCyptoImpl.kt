@@ -18,6 +18,10 @@ class PasswordCyptoImpl: PasswordCrypto {
         return encoder.matches(password, hashPassword)
     }
 
+    override fun matchDummyPassword(password: String) {
+        matchPassword(password, DUMMY_BCRYPT_HASH)
+    }
+
     override fun generateNewPassword(len:Int): String {
         // ASCII range – alphanumeric (0-9, a-z, A-Z)
         // ASCII range – alphanumeric (0-9, a-z, A-Z)
@@ -38,5 +42,10 @@ class PasswordCyptoImpl: PasswordCrypto {
         }
 
         return sb.toString()
+    }
+
+    companion object {
+        // Pre-computed BCrypt cost-12 hash used to equalize response timing when an email does not exist.
+        private const val DUMMY_BCRYPT_HASH = "\$2a\$12\$C6UzMDM.H6dfI/f/IKxGhuObAVbgF8G2Z1s0S6Q8R3e8X9xY0z1K2"
     }
 }

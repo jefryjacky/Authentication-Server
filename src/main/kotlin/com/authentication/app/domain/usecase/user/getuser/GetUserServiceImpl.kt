@@ -29,25 +29,23 @@ class GetUserServiceImpl : GetUserService {
         if (token.isNullOrBlank()) {
             throw IllegalAccessException()
         } else {
-            val payloadJsonString = jwtEncoder.decodeToString(token)
-            val payload = jsonMapper.parseJsonToAccessTokenPayload(payloadJsonString)
-            if (payload.type == TokenType.ACCESS) {
-                var signedInUser = userRepository.getUserById(payload.userId)
-                if (signedInUser != null) {
+            val payload = try {
+                val payloadJsonString = jwtEncoder.decodeToString(token)
+                jsonMapper.parseJsonToAccessTokenPayload(payloadJsonString)
+            } catch (e: Exception) {
+                throw IllegalAccessException()
+            }
+            if (payload.type == TokenType.ACCESS && payload.expireDate > System.currentTimeMillis()) {
+                val signedInUser = userRepository.getUserById(payload.userId)
+                if (signedInUser != null && !signedInUser.isBlocked) {
                     if (userId != null) {
-                        if(signedInUser.role == Role.ADMIN && !signedInUser.isBlocked){
-                            val user = userRepository.getUserById(userId)
-                            if (user != null) {
-                                return user
-                            } else {
-                                throw IllegalArgumentException(GetUserService.USER_NOT_FOUND)
-                            }
+                        if (signedInUser.role == Role.ADMIN) {
+                            return userRepository.getUserById(userId)
+                                ?: throw IllegalArgumentException(GetUserService.USER_NOT_FOUND)
                         }
                         throw IllegalAccessException()
                     }
-                    if(!signedInUser.isBlocked) {
-                        return signedInUser
-                    }
+                    return signedInUser
                 }
             }
             throw IllegalAccessException()
